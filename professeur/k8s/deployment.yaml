@@ -17,4 +17,15 @@ spec:
         image: smartcampus-prof:1.0
         imagePullPolicy: IfNotPresent
         ports:
-        - containerPort: 8081
+        - containerPort: 8086
+        env:
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: smartcampus-db
+              key: username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: smartcampus-db
+              key: password
