@@ -31,10 +31,9 @@ services:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       SMARTCAMPUS_DEMO_PASSWORD: ${SMARTCAMPUS_DEMO_PASSWORD:-}
-    ports:
-      - "127.0.0.1:5433:5432"
+    # Pas de port publie : les applications joignent la base par son nom, db:5432
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - postgres17_data:/var/lib/postgresql/data
       - ./database/local:/docker-entrypoint-initdb.d:ro
     healthcheck:
       # -h 127.0.0.1 : attend la fin de l'initialisation, pas le serveur temporaire
@@ -103,4 +102,4 @@ services:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8086/login.html"]
 
 volumes:
-  db_data:
+  postgres17_data:

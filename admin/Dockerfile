@@ -3,9 +3,10 @@ FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
 COPY auth-admin/pom.xml auth-admin/pom.xml
-RUN mvn -B -f auth-admin/pom.xml dependency:go-offline
+# Bibliotheques : trois essais, car une coupure reseau ferait tout recommencer
+RUN for essai in 1 2 3; do mvn -B -U -f auth-admin/pom.xml test-compile && exit 0; sleep 10; done; exit 1
 COPY auth-admin/src auth-admin/src
-RUN mvn -B -f auth-admin/pom.xml clean package -DskipTests
+RUN for essai in 1 2 3; do mvn -B -U -f auth-admin/pom.xml clean package -DskipTests && exit 0; sleep 10; done; exit 1
 
 # Etape 2 : ne garder que Java et le JAR
 FROM eclipse-temurin:21-jre-alpine
