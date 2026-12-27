@@ -13,3 +13,6 @@ dist/
 .idea/
 .vscode/
 *.iml
+
+# Secret Kubernetes reel (copie de k8s/exemples/secret.example.yaml)
+/k8s/secret.yaml
