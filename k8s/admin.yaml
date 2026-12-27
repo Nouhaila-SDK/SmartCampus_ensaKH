@@ -1,0 +1,90 @@
+# Une seule replique : la cle qui signe les jetons de connexion est creee en memoire
+# au demarrage. Avec plusieurs Pods, le jeton emis par l'un serait refuse par l'autre.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartcampus-admin
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 1200
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: smartcampus-admin
+  template:
+    metadata:
+      labels:
+        app: smartcampus-admin
+    spec:
+      containers:
+        - name: smartcampus-admin
+          image: smartcampus-admin:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+          envFrom:
+            - configMapRef:
+                name: smartcampus-config
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: postgres
+            - name: DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-db
+                  key: DB_URL
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-db
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-db
+                  key: DB_PASSWORD
+          # Laisse a Spring Boot jusqu'a 10 minutes : plusieurs Pods demarrent ensemble sur un PC
+          startupProbe:
+            httpGet:
+              path: /login
+              port: 8082
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /login
+              port: 8082
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /login
+              port: 8082
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartcampus-admin
+spec:
+  type: ClusterIP
+  selector:
+    app: smartcampus-admin
+  ports:
+    - port: 8082
+      targetPort: 8082
