@@ -13,6 +13,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -75,6 +76,7 @@ public class DataLoader implements CommandLineRunner {
     private final Set<String> occupe = new HashSet<>();
 
     @Override
+    @Transactional
     public void run(String... args) {
         if (users.count() > 0) return;
 

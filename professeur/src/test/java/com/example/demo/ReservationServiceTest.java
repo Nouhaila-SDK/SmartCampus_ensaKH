@@ -18,7 +18,11 @@ import java.time.temporal.TemporalAdjusters;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:servicedb")
+@SpringBootTest(properties = {
+    "spring.datasource.url=jdbc:h2:mem:servicedb",
+    "spring.jpa.hibernate.ddl-auto=create-drop",
+    "smartcampus.demo.data.enabled=true"
+})
 @Transactional
 class ReservationServiceTest {
 
