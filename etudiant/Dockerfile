@@ -1,11 +1,16 @@
-FROM eclipse-temurin:21-jdk-alpine AS build
+# Etape 1 : construire le JAR
+FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
-COPY src ./src
-RUN apk add --no-cache maven && mvn clean package -DskipTests
+RUN mvn -B dependency:go-offline
+COPY src src
+RUN mvn -B clean package -DskipTests
 
+# Etape 2 : ne garder que Java et le JAR
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
+RUN adduser -D -u 10001 app
 COPY --from=build /app/target/reservation-0.0.1-SNAPSHOT.jar app.jar
-EXPOSE 8082
+USER app
+EXPOSE 8084
 ENTRYPOINT ["java", "-jar", "app.jar"]

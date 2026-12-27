@@ -1,0 +1,15 @@
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Builds
+target/
+node_modules/
+dist/
+*.log
+
+# Editeurs
+.idea/
+.vscode/
+*.iml
