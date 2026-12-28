@@ -1,0 +1,7 @@
+---
+galaxy_info:
+  author: Equipe SmartCampus
+  description: Installe Nginx et publie la page SmartCampus
+  license: MIT
+  min_ansible_version: "2.14"
+dependencies: []
