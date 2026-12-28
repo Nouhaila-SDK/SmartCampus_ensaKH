@@ -1,0 +1,4 @@
+---
+# Contenu a ecrire avec : ansible-vault create group_vars/web/vault.yml
+# Valeur fictive : ne jamais ecrire un vrai mot de passe dans ce fichier.
+vault_db_password: a-remplacer

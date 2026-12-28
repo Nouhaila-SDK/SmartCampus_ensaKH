@@ -26,3 +26,7 @@ tfplan*
 *.tfvars
 *.tfvars.json
 crash.log
+
+# Ansible (hosts.ini est regenere par Terraform ; vault.yml chiffre est versionne)
+.vault_pass
+/infra/ansible/inventaire/hosts.ini
