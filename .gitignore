@@ -16,3 +16,13 @@ dist/
 
 # Secret Kubernetes reel (copie de k8s/exemples/secret.example.yaml)
 /k8s/secret.yaml
+
+# Terraform (.terraform.lock.hcl est versionne)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
