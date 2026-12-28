@@ -1,22 +1,7 @@
 # SmartCampus Professeur
 
-## Lancement avec Docker
-
-Depuis la racine du projet :
-
-```bash
-docker compose up --build -d
-```
-
-L’application est disponible sur <http://localhost:8085>. Compose démarre une base PostgreSQL locale dédiée au projet ; elle est indépendante des autres applications SmartCampus.
-
-Pour arrêter les conteneurs :
-
-```bash
-docker compose down
-```
-
-La configuration locale de l’application peut également se connecter à Supabase via les variables `DB_USERNAME` et `DB_PASSWORD`.
+Le lancement se fait depuis la racine du dépôt : voir le [README principal](../README.md).
+L'application est alors disponible sur <http://localhost:8085>.
 
 ## Préparation manuelle des salles Supabase
 

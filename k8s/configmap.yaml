@@ -4,7 +4,10 @@ kind: ConfigMap
 metadata:
   name: smartcampus-config
 data:
+  # Base partagee : 2 connexions au plus par Pod, liberees apres 30 s sans activite
   SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "2"
+  SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
+  SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT: "30000"
   # Adresses vues par le navigateur, obtenues avec kubectl port-forward
   SMARTCAMPUS_LOGIN_URL: http://localhost:8083/
   SMARTCAMPUS_SSO_TRUSTED_ORIGIN: http://localhost:8083
