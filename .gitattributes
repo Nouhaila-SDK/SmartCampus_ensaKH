@@ -12,3 +12,4 @@ Dockerfile text eol=lf
 *.png binary
 *.jpg binary
 *.yaml text eol=lf
+*.hcl text eol=lf
