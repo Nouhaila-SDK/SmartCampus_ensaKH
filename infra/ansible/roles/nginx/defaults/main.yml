@@ -1,0 +1,5 @@
+---
+# Valeurs par defaut, remplacees par group_vars/web/vars.yml
+app_name: site
+message_accueil: Bienvenue
+entete_serveur: false

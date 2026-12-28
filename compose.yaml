@@ -1,0 +1,108 @@
+name: smartcampus
+
+# Reglages communs aux trois applications Spring Boot
+x-db: &db-env
+  DB_URL: ${DB_URL:?Definir DB_URL dans le fichier .env}
+  DB_USERNAME: ${DB_USERNAME:?Definir DB_USERNAME dans le fichier .env}
+  DB_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD dans le fichier .env}
+  # Base partagee : 2 connexions au plus par application, liberees apres 30 s sans activite
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "2"
+  SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
+  SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT: "30000"
+
+x-app: &app
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+      required: false # avec Supabase, la base locale n'est pas lancee
+
+x-healthcheck: &healthcheck
+  interval: 10s
+  timeout: 3s
+  retries: 12
+  start_period: 60s
+
+services:
+  # Base locale : lancee uniquement si COMPOSE_PROFILES=local-db
+  db:
+    image: postgres:17-alpine
+    profiles: ["local-db"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: smartcampus
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      SMARTCAMPUS_DEMO_PASSWORD: ${SMARTCAMPUS_DEMO_PASSWORD:-}
+    # Pas de port publie : les applications joignent la base par son nom, db:5432
+    volumes:
+      - postgres17_data:/var/lib/postgresql/data
+      - ./database/local:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h 127.0.0.1 : attend la fin de l'initialisation, pas le serveur temporaire
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  admin:
+    <<: *app
+    build: ./admin
+    image: ${IMAGE_PREFIX:-}smartcampus-admin:${IMAGE_TAG:-1.0}
+    environment:
+      <<: *db-env
+      SPRING_PROFILES_ACTIVE: postgres
+      SMARTCAMPUS_SSO_STUDENT_PORTAL_URL: http://localhost:8084/sso/consume
+      SMARTCAMPUS_SSO_PROFESSOR_PORTAL_URL: http://localhost:8085/sso/consume
+    expose:
+      - "8082"
+    networks:
+      default:
+        aliases:
+          - smartcampus-admin # nom utilise par nginx.conf, identique dans Kubernetes
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8082/login"]
+
+  frontend:
+    build: ./admin/auth-admin/frontend
+    image: ${IMAGE_PREFIX:-}smartcampus-frontend:${IMAGE_TAG:-1.0}
+    restart: unless-stopped
+    depends_on:
+      admin:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8083:80"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+
+  etudiant:
+    <<: *app
+    build: ./etudiant
+    image: ${IMAGE_PREFIX:-}smartcampus-etudiant:${IMAGE_TAG:-1.0}
+    environment:
+      <<: *db-env
+      SMARTCAMPUS_SSO_TRUSTED_ORIGIN: http://localhost:8083
+      SMARTCAMPUS_LOGIN_URL: http://localhost:8083/
+    ports:
+      - "127.0.0.1:8084:8084"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8084/css/style.css"]
+
+  professeur:
+    <<: *app
+    build: ./professeur
+    image: ${IMAGE_PREFIX:-}smartcampus-prof:${IMAGE_TAG:-1.0}
+    environment:
+      <<: *db-env
+      SMARTCAMPUS_SSO_TRUSTED_ORIGIN: http://localhost:8083
+    ports:
+      - "127.0.0.1:8085:8086"
+    healthcheck:
+      <<: *healthcheck
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8086/login.html"]
+
+volumes:
+  postgres17_data:

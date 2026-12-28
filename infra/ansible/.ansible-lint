@@ -1,0 +1,5 @@
+---
+# Les noms de variables sont ceux imposes par le TP 7 (app_name, message_accueil,
+# entete_serveur) : la regle qui exige le prefixe nginx_ est donc desactivee.
+skip_list:
+  - var-naming[no-role-prefix]

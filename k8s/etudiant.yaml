@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartcampus-etudiant
+spec:
+  replicas: 3
+  progressDeadlineSeconds: 1200
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: # remplace un Pod a la fois pour limiter les connexions a la base
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: smartcampus-etudiant
+  template:
+    metadata:
+      labels:
+        app: smartcampus-etudiant
+    spec:
+      containers:
+        - name: smartcampus-etudiant
+          image: smartcampus-etudiant:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8084
+          envFrom:
+            - configMapRef:
+                name: smartcampus-config
+          env:
+            - name: DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-db
+                  key: DB_URL
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-db
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-db
+                  key: DB_PASSWORD
+          # Laisse a Spring Boot jusqu'a 10 minutes : plusieurs Pods demarrent ensemble sur un PC
+          startupProbe:
+            httpGet:
+              path: /css/style.css
+              port: 8084
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /css/style.css
+              port: 8084
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /css/style.css
+              port: 8084
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartcampus-etudiant
+spec:
+  type: ClusterIP
+  # La session de connexion est gardee en memoire par chaque Pod
+  sessionAffinity: ClientIP
+  selector:
+    app: smartcampus-etudiant
+  ports:
+    - port: 80
+      targetPort: 8084

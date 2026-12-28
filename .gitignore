@@ -1,0 +1,32 @@
+# Secrets et configuration locale
+.env
+.env.*
+!.env.example
+
+# Builds
+target/
+node_modules/
+dist/
+*.log
+
+# Editeurs
+.idea/
+.vscode/
+*.iml
+
+# Secret Kubernetes reel (copie de k8s/exemples/secret.example.yaml)
+/k8s/secret.yaml
+
+# Terraform (.terraform.lock.hcl est versionne)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+
+# Ansible (hosts.ini est regenere par Terraform ; vault.yml chiffre est versionne)
+.vault_pass
+/infra/ansible/inventaire/hosts.ini

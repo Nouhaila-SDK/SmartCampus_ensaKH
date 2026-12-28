@@ -1,0 +1,6 @@
+---
+app_name: smartcampus
+message_accueil: Bienvenue sur la plateforme SmartCampus
+entete_serveur: true
+# Valeur chiffree dans vault.yml (modele : exemples/vault.example.yml)
+db_password: "{{ vault_db_password }}"

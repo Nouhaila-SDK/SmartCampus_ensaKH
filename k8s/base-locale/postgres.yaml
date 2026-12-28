@@ -1,0 +1,84 @@
+# Base PostgreSQL locale, pour tester sans toucher a Supabase.
+# Ses scripts viennent du dossier database/local :
+#   kubectl create configmap smartcampus-db-init --from-file=database/local
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: smartcampus-db-local
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartcampus-db-local
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: smartcampus-db-local
+  template:
+    metadata:
+      labels:
+        app: smartcampus-db-local
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: smartcampus
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-db
+                  key: DB_USERNAME
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-db
+                  key: DB_PASSWORD
+            - name: SMARTCAMPUS_DEMO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: smartcampus-db
+                  key: SMARTCAMPUS_DEMO_PASSWORD
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-d", "smartcampus"]
+            periodSeconds: 5
+          volumeMounts:
+            - name: donnees
+              mountPath: /var/lib/postgresql/data
+            - name: init
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+      volumes:
+        - name: donnees
+          persistentVolumeClaim:
+            claimName: smartcampus-db-local
+        - name: init
+          configMap:
+            name: smartcampus-db-init
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smartcampus-db-local
+spec:
+  type: ClusterIP
+  selector:
+    app: smartcampus-db-local
+  ports:
+    - port: 5432
+      targetPort: 5432
